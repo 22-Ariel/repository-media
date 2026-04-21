@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class KategoriController extends Controller
 {
-    // ✅ GET semua data (output langsung [])
+    // 🔍 GET semua data
     public function index()
     {
         $data = DB::table('kategori')->get();
@@ -15,10 +15,21 @@ class KategoriController extends Controller
         return response()->json($data);
     }
 
-    // ✅ SIMPAN data
+    // 🆕 FORM CREATE (API)
+    public function create()
+    {
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Struktur input kategori',
+            'data' => [
+                'nama_kategori' => ''
+            ]
+        ]);
+    }
+
+    // ➕ SIMPAN data
     public function store(Request $request)
     {
-        // VALIDASI
         $request->validate([
             'nama_kategori' => 'required|string|max:255'
         ]);
@@ -34,7 +45,7 @@ class KategoriController extends Controller
         ], 201);
     }
 
-    // ✅ AMBIL 1 DATA
+    // 🔎 AMBIL 1 DATA
     public function show($id)
     {
         $data = DB::table('kategori')->where('id', $id)->first();
@@ -48,7 +59,7 @@ class KategoriController extends Controller
         return response()->json($data);
     }
 
-    // ✅ UPDATE
+    // ✏️ UPDATE
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -73,7 +84,7 @@ class KategoriController extends Controller
         ]);
     }
 
-    // ✅ DELETE
+    // 🗑️ DELETE
     public function destroy($id)
     {
         $cek = DB::table('kategori')->where('id', $id)->first();

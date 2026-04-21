@@ -8,14 +8,27 @@ use App\Models\Prodi;
 
 class ProdiController extends Controller
 {
-    // ✅ INDEX (GET semua data)
+    // 🔍 INDEX (GET semua data)
     public function index()
     {
         $prodi = Prodi::all();
         return response()->json($prodi);
     }
 
-    // ✅ STORE / SIMPAN
+    // 🆕 FORM CREATE (API)
+    public function create()
+    {
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Struktur input prodi',
+            'data' => [
+                'nama_prodi' => '',
+                'singkatan' => ''
+            ]
+        ]);
+    }
+
+    // ➕ STORE / SIMPAN
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -41,7 +54,7 @@ class ProdiController extends Controller
         ], 201);
     }
 
-    // ✅ SHOW (GET BY prodi_id)
+    // 🔎 SHOW (GET BY prodi_id)
     public function show($id)
     {
         $prodi = Prodi::where('prodi_id', $id)->first();
@@ -56,7 +69,7 @@ class ProdiController extends Controller
         return response()->json($prodi);
     }
 
-    // ✅ UPDATE
+    // ✏️ UPDATE
     public function update(Request $request, $id)
     {
         $prodi = Prodi::where('prodi_id', $id)->first();
@@ -91,7 +104,7 @@ class ProdiController extends Controller
         ]);
     }
 
-    // ✅ DELETE / HAPUS
+    // 🗑️ DELETE / HAPUS
     public function destroy($id)
     {
         $prodi = Prodi::where('prodi_id', $id)->first();

@@ -7,17 +7,35 @@ use Illuminate\Support\Facades\DB;
 
 class MediaController extends Controller
 {
-    // ✅ GET semua data
+    // 🔍 GET semua data
     public function index()
     {
         $data = DB::table('media')->get();
         return response()->json($data);
     }
 
-    // ✅ SIMPAN
+    // 🆕 FORM CREATE (API)
+    public function create()
+    {
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Struktur input media',
+            'data' => [
+                'mahasiswa_id' => '',
+                'kategori_id' => '',
+                'judul' => '',
+                'deskripsi' => '',
+                'judul_penelitian' => '',
+                'tahun_terbit' => '',
+                'link_media' => '',
+                'gambar_cover' => ''
+            ]
+        ]);
+    }
+
+    // ➕ SIMPAN
     public function store(Request $request)
     {
-        // ✅ VALIDASI SEMUA FIELD WAJIB
         $request->validate([
             'mahasiswa_id' => 'required|integer',
             'kategori_id' => 'required|integer',
@@ -50,7 +68,6 @@ class MediaController extends Controller
             ], 400);
         }
 
-        // ✅ INSERT
         DB::table('media')->insert([
             'mahasiswa_id' => $request->mahasiswa_id,
             'kategori_id' => $request->kategori_id,
@@ -69,7 +86,7 @@ class MediaController extends Controller
         ], 201);
     }
 
-    // ✅ SHOW
+    // 🔎 SHOW
     public function show($id)
     {
         $data = DB::table('media')
@@ -85,7 +102,7 @@ class MediaController extends Controller
         return response()->json($data);
     }
 
-    // ✅ UPDATE
+    // ✏️ UPDATE
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -126,7 +143,7 @@ class MediaController extends Controller
         ]);
     }
 
-    // ✅ DELETE
+    // 🗑️ DELETE
     public function destroy($id)
     {
         $cek = DB::table('media')->where('media_id', $id)->first();
