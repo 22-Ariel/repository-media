@@ -7,25 +7,17 @@ use Illuminate\Support\Facades\DB;
 
 class MahasiswaController extends Controller
 {
-    /**
-     * GET /api/mahasiswa
-     */
+    // ✅ GET semua data → output []
     public function index()
     {
         $data = DB::table('mahasiswa')->get();
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $data
-        ]);
+        return response()->json($data);
     }
 
-    /**
-     * POST /api/mahasiswa
-     */
+    // ✅ SIMPAN data
     public function store(Request $request)
     {
-        // VALIDASI 
         $request->validate([
             'nim' => 'required',
             'nama_lengkap' => 'required',
@@ -39,14 +31,11 @@ class MahasiswaController extends Controller
         ]);
 
         return response()->json([
-            'status' => 'success',
             'message' => 'Data mahasiswa berhasil ditambahkan'
         ], 201);
     }
 
-    /**
-     * GET /api/mahasiswa/{id}
-     */
+    // ✅ AMBIL 1 DATA
     public function show($id)
     {
         $data = DB::table('mahasiswa')
@@ -55,30 +44,33 @@ class MahasiswaController extends Controller
 
         if (!$data) {
             return response()->json([
-                'status' => 'error',
                 'message' => 'Data tidak ditemukan'
             ], 404);
         }
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $data
-        ]);
+        return response()->json($data);
     }
 
-    /**
-     * PUT /api/mahasiswa/{id}
-     */
+    // ✅ UPDATE
     public function update(Request $request, $id)
     {
-        // VALIDASI
         $request->validate([
             'nim' => 'required',
             'nama_lengkap' => 'required',
             'prodi_id' => 'required'
         ]);
 
-        $update = DB::table('mahasiswa')
+        $cek = DB::table('mahasiswa')
+            ->where('mahasiswa_id', $id)
+            ->first();
+
+        if (!$cek) {
+            return response()->json([
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        DB::table('mahasiswa')
             ->where('mahasiswa_id', $id)
             ->update([
                 'nim' => $request->nim,
@@ -86,37 +78,29 @@ class MahasiswaController extends Controller
                 'prodi_id' => $request->prodi_id,
             ]);
 
-        if (!$update) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Data gagal diupdate / tidak ditemukan'
-            ], 404);
-        }
-
         return response()->json([
-            'status' => 'success',
             'message' => 'Data mahasiswa berhasil diupdate'
         ]);
     }
 
-    /**
-     * DELETE /api/mahasiswa/{id}
-     */
+    // ✅ DELETE
     public function destroy($id)
     {
-        $delete = DB::table('mahasiswa')
+        $cek = DB::table('mahasiswa')
             ->where('mahasiswa_id', $id)
-            ->delete();
+            ->first();
 
-        if (!$delete) {
+        if (!$cek) {
             return response()->json([
-                'status' => 'error',
                 'message' => 'Data tidak ditemukan'
             ], 404);
         }
 
+        DB::table('mahasiswa')
+            ->where('mahasiswa_id', $id)
+            ->delete();
+
         return response()->json([
-            'status' => 'success',
             'message' => 'Data mahasiswa berhasil dihapus'
         ]);
     }

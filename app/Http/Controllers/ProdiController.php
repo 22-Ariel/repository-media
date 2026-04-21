@@ -8,18 +8,19 @@ use App\Models\Prodi;
 
 class ProdiController extends Controller
 {
+    // ✅ INDEX (GET semua data)
     public function index()
     {
-        $prodi = Prodi::get();
+        $prodi = Prodi::all();
         return response()->json($prodi);
     }
 
+    // ✅ STORE / SIMPAN
     public function store(Request $request)
     {
-        // VALIDASI
         $validator = Validator::make($request->all(), [
-            'nama_prodi' => 'required',
-            'singkatan' => 'required'
+            'nama_prodi' => 'required|string|max:255',
+            'singkatan' => 'required|string|max:10'
         ]);
 
         if ($validator->fails()) {
@@ -29,21 +30,84 @@ class ProdiController extends Controller
             ], 422);
         }
 
-        // SIMPAN
-        $prodi = new Prodi;
-        $prodi->fill($request->all());
+        $prodi = Prodi::create([
+            'nama_prodi' => $request->nama_prodi,
+            'singkatan' => $request->singkatan
+        ]);
 
-        $simpan = $prodi->save();
+        return response()->json([
+            'status' => 'success',
+            'data' => $prodi
+        ], 201);
+    }
 
-        if ($simpan) {
-            return response()->json([
-                'status' => 'success'
-            ], 201);
-        } else {
+    // ✅ SHOW (GET BY prodi_id)
+    public function show($id)
+    {
+        $prodi = Prodi::where('prodi_id', $id)->first();
+
+        if (!$prodi) {
             return response()->json([
                 'status' => 'error',
-                'error' => 'Gagal menyimpan data'
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        return response()->json($prodi);
+    }
+
+    // ✅ UPDATE
+    public function update(Request $request, $id)
+    {
+        $prodi = Prodi::where('prodi_id', $id)->first();
+
+        if (!$prodi) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'nama_prodi' => 'required|string|max:255',
+            'singkatan' => 'required|string|max:10'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => $validator->errors()
             ], 422);
         }
+
+        $prodi->update([
+            'nama_prodi' => $request->nama_prodi,
+            'singkatan' => $request->singkatan
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $prodi
+        ]);
+    }
+
+    // ✅ DELETE / HAPUS
+    public function destroy($id)
+    {
+        $prodi = Prodi::where('prodi_id', $id)->first();
+
+        if (!$prodi) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        $prodi->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Data berhasil dihapus'
+        ]);
     }
 }

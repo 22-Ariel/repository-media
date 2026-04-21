@@ -7,63 +7,69 @@ use Illuminate\Support\Facades\DB;
 
 class MediaController extends Controller
 {
-    /**
-     * GET /api/media
-     */
+    // ✅ GET semua data
     public function index()
     {
         $data = DB::table('media')->get();
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $data
-        ], 200);
+        return response()->json($data);
     }
 
-    /**
-     * POST /api/media
-     */
+    // ✅ SIMPAN
     public function store(Request $request)
     {
-        // VALIDASI 🔥
+        // ✅ VALIDASI SEMUA FIELD WAJIB
         $request->validate([
             'mahasiswa_id' => 'required|integer',
             'kategori_id' => 'required|integer',
             'judul' => 'required|string|max:255',
-            'tahun_terbit' => 'required|integer'
+            'deskripsi' => 'required|string',
+            'judul_penelitian' => 'required|string',
+            'tahun_terbit' => 'required|integer',
+            'link_media' => 'required|url',
+            'gambar_cover' => 'required|url'
         ]);
 
-        try {
-            DB::table('media')->insert([
-                'mahasiswa_id' => $request->mahasiswa_id,
-                'kategori_id' => $request->kategori_id,
-                'judul' => $request->judul,
-                'deskripsi' => $request->deskripsi,
-                'judul_penelitian' => $request->judul_penelitian,
-                'tahun_terbit' => $request->tahun_terbit,
-                'link_media' => $request->link_media,
-                'gambar_cover' => $request->gambar_cover,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // 🔥 VALIDASI RELASI
+        $cekMahasiswa = DB::table('mahasiswa')
+            ->where('mahasiswa_id', $request->mahasiswa_id)
+            ->first();
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Data berhasil ditambahkan'
-            ], 201);
+        $cekKategori = DB::table('kategori')
+            ->where('kategori_id', $request->kategori_id)
+            ->first();
 
-        } catch (\Exception $e) {
+        if (!$cekMahasiswa) {
             return response()->json([
-                'status' => 'error',
-                'message' => 'Gagal menyimpan data',
-                'error' => $e->getMessage()
-            ], 500);
+                'message' => 'Mahasiswa tidak ditemukan'
+            ], 400);
         }
+
+        if (!$cekKategori) {
+            return response()->json([
+                'message' => 'Kategori tidak ditemukan'
+            ], 400);
+        }
+
+        // ✅ INSERT
+        DB::table('media')->insert([
+            'mahasiswa_id' => $request->mahasiswa_id,
+            'kategori_id' => $request->kategori_id,
+            'judul' => $request->judul,
+            'deskripsi' => $request->deskripsi,
+            'judul_penelitian' => $request->judul_penelitian,
+            'tahun_terbit' => $request->tahun_terbit,
+            'link_media' => $request->link_media,
+            'gambar_cover' => $request->gambar_cover,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Data berhasil ditambahkan'
+        ], 201);
     }
 
-    /**
-     * GET /api/media/{id}
-     */
+    // ✅ SHOW
     public function show($id)
     {
         $data = DB::table('media')
@@ -72,34 +78,31 @@ class MediaController extends Controller
 
         if (!$data) {
             return response()->json([
-                'status' => 'error',
                 'message' => 'Data tidak ditemukan'
             ], 404);
         }
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $data
-        ], 200);
+        return response()->json($data);
     }
 
-    /**
-     * PUT /api/media/{id}
-     */
+    // ✅ UPDATE
     public function update(Request $request, $id)
     {
         $request->validate([
             'mahasiswa_id' => 'required|integer',
             'kategori_id' => 'required|integer',
             'judul' => 'required|string|max:255',
-            'tahun_terbit' => 'required|integer'
+            'deskripsi' => 'required|string',
+            'judul_penelitian' => 'required|string',
+            'tahun_terbit' => 'required|integer',
+            'link_media' => 'required|url',
+            'gambar_cover' => 'required|url'
         ]);
 
         $cek = DB::table('media')->where('media_id', $id)->first();
 
         if (!$cek) {
             return response()->json([
-                'status' => 'error',
                 'message' => 'Data tidak ditemukan'
             ], 404);
         }
@@ -119,21 +122,17 @@ class MediaController extends Controller
             ]);
 
         return response()->json([
-            'status' => 'success',
             'message' => 'Data berhasil diupdate'
-        ], 200);
+        ]);
     }
 
-    /**
-     * DELETE /api/media/{id}
-     */
+    // ✅ DELETE
     public function destroy($id)
     {
         $cek = DB::table('media')->where('media_id', $id)->first();
 
         if (!$cek) {
             return response()->json([
-                'status' => 'error',
                 'message' => 'Data tidak ditemukan'
             ], 404);
         }
@@ -143,8 +142,7 @@ class MediaController extends Controller
             ->delete();
 
         return response()->json([
-            'status' => 'success',
             'message' => 'Data berhasil dihapus'
-        ], 200);
+        ]);
     }
 }

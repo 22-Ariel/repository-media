@@ -7,16 +7,15 @@ use Illuminate\Support\Facades\DB;
 
 class KategoriController extends Controller
 {
+    // ✅ GET semua data (output langsung [])
     public function index()
     {
         $data = DB::table('kategori')->get();
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $data
-        ]);
+        return response()->json($data);
     }
 
+    // ✅ SIMPAN data
     public function store(Request $request)
     {
         // VALIDASI
@@ -31,8 +30,64 @@ class KategoriController extends Controller
         ]);
 
         return response()->json([
-            'status' => 'success',
             'message' => 'Kategori berhasil ditambahkan'
         ], 201);
+    }
+
+    // ✅ AMBIL 1 DATA
+    public function show($id)
+    {
+        $data = DB::table('kategori')->where('id', $id)->first();
+
+        if (!$data) {
+            return response()->json([
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        return response()->json($data);
+    }
+
+    // ✅ UPDATE
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'nama_kategori' => 'required|string|max:255'
+        ]);
+
+        $cek = DB::table('kategori')->where('id', $id)->first();
+
+        if (!$cek) {
+            return response()->json([
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        DB::table('kategori')->where('id', $id)->update([
+            'nama_kategori' => $request->nama_kategori,
+            'updated_at' => now()
+        ]);
+
+        return response()->json([
+            'message' => 'Data berhasil diupdate'
+        ]);
+    }
+
+    // ✅ DELETE
+    public function destroy($id)
+    {
+        $cek = DB::table('kategori')->where('id', $id)->first();
+
+        if (!$cek) {
+            return response()->json([
+                'message' => 'Data tidak ditemukan'
+            ], 404);
+        }
+
+        DB::table('kategori')->where('id', $id)->delete();
+
+        return response()->json([
+            'message' => 'Data berhasil dihapus'
+        ]);
     }
 }
